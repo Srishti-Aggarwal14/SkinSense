@@ -1,77 +1,83 @@
- // script.js
+const questions = [
+  {
+    question: "What does HTML stand for?",
+    options: [
+      "Hyper Text Markup Language",
+      "Home Tool Markup Language",
+      "Hyperlinks and Text Markup Language",
+      "High Tech Markup Logic"
+    ],
+    answer: "Hyper Text Markup Language"
+  },
+  {
+    question: "Which language is used for styling web pages?",
+    options: ["HTML", "JQuery", "CSS", "XML"],
+    answer: "CSS"
+  },
+  {
+    question: "Inside which HTML element do we put the JavaScript?",
+    options: ["<js>", "<scripting>", "<script>", "<javascript>"],
+    answer: "<script>"
+  },
+  {
+    question: "Which company developed JavaScript?",
+    options: ["Mozilla", "Netscape", "Microsoft", "Oracle"],
+    answer: "Netscape"
+  },
+  {
+    question: "What does CSS stand for?",
+    options: [
+      "Creative Style Sheets",
+      "Cascading Style Sheets",
+      "Computer Style Sheets",
+      "Colorful Style Sheets"
+    ],
+    answer: "Cascading Style Sheets"
+  }
+];
 
-//  Preview selected image in upload.html
-function previewImage(event) {
-    const reader = new FileReader();
-    reader.onload = function () {
-        const output = document.getElementById('preview');
-        output.src = reader.result;
-        output.style.display = 'block';
-    };
-    reader.readAsDataURL(event.target.files[0]);
+let currentQuestion = 0;
+let score = 0;
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById("question").textContent = q.question;
+
+  const optionsContainer = document.getElementById("options");
+  optionsContainer.innerHTML = "";
+
+  q.options.forEach(option => {
+    const btn = document.createElement("div");
+    btn.textContent = option;
+    btn.classList.add("option");
+    btn.onclick = () => checkAnswer(option);
+    optionsContainer.appendChild(btn);
+  });
 }
 
-//  Show success alert after form submit
-function showSuccess(message) {
-    alert(message || "Form submitted successfully!");
+function checkAnswer(selected) {
+  const correct = questions[currentQuestion].answer;
+  if (selected === correct) score++;
+
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
 }
 
-
-//  Login form validation
-function validateLogin(event) {
-    event.preventDefault();
-    const email = document.getElementById("email").value.trim();
-    const pass = document.getElementById("password").value;
-    let valid = true;
-    let message = "";
-    if (!email || !pass) {
-        message = "Please enter email and password!";
-        valid = false;
-    } else if (!/^\S+@\S+\.\S+$/.test(email)) {
-        message = "Please enter a valid email address!";
-        valid = false;
-    }
-    if (!valid) {
-        alert(message);
-        return false;
-    }
-    // Redirect to dashboard if valid
-    window.location.href = 'dashboard.html';
-    return false;
+function nextQuestion() {
+  const options = document.querySelectorAll(".option");
+  if (options.length === 0) return;
+  // Block next if no option selected (basic check skipped for now)
 }
 
-//  Register form validation
-function validateRegister(event) {
-    event.preventDefault();
-    const fullname = document.getElementById("fullname").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const pass = document.getElementById("password").value;
-    let valid = true;
-    let message = "";
-    if (!fullname || !email || !pass) {
-        message = "Please fill in all fields!";
-        valid = false;
-    } else if (!/^\S+@\S+\.\S+$/.test(email)) {
-        message = "Please enter a valid email address!";
-        valid = false;
-    } else if (pass.length < 6) {
-        message = "Password must be at least 6 characters!";
-        valid = false;
-    }
-    // Check for confirm password field if present
-    const confirm = document.getElementById("confirm-password");
-    if (confirm) {
-        if (pass !== confirm.value) {
-            message = "Passwords do not match!";
-            valid = false;
-        }
-    }
-    if (!valid) {
-        alert(message);
-        return false;
-    }
-    alert("Registration successful!");
-    window.location.href = 'login.html';
-    return false;
+function showResult() {
+  document.getElementById("quiz-container").style.display = "none";
+  const result = document.getElementById("result");
+  result.style.display = "block";
+  result.innerHTML = `<h2>You scored ${score} out of ${questions.length}</h2>`;
 }
 
+window.onload = showQuestion;
